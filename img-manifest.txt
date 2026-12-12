@@ -1,0 +1,12 @@
+hero.jpg
+interior.jpg
+swings.jpg
+flowerbar.jpg
+books.jpg
+exterior.jpg
+brunch.jpg
+barista.jpg
+latte.jpg
+latte2.jpg
+cake.jpg
+hotlatte.jpg
