@@ -1,0 +1,126 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { scrollToSection } from "./SmoothScroll";
+
+const PetalsCanvas = dynamic(() => import("./PetalsCanvas"), { ssr: false });
+
+const line1 = ["Take", "a", "coffee,"];
+const line2 = ["smell", "the"];
+const line3 = ["flowers."];
+
+function Word({ children, delay, className = "" }: { children: string; delay: number; className?: string }) {
+  return (
+    <span className="reveal-mask" style={{ display: "inline-block", marginRight: "0.24em" }}>
+      <motion.span
+        className={`word ${className}`}
+        initial={{ y: "110%", rotate: 6 }}
+        animate={{ y: 0, rotate: 0 }}
+        transition={{ delay, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+export default function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const yText = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+
+  return (
+    <section className="hero" id="top" ref={ref}>
+      <div className="hero-canvas">
+        <PetalsCanvas />
+      </div>
+
+      <motion.div className="hero-inner" style={{ y: yText, opacity }}>
+        <motion.p
+          className="hero-kicker"
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 2.5, duration: 0.9 }}
+        >
+          Atiya — عطية · Branes 2, Tangier
+        </motion.p>
+
+        <h1 className="hero-title">
+          <span className="line">
+            {line1.map((w, i) => (
+              <Word key={i} delay={2.35 + i * 0.08} className={w === "coffee," ? "accent" : ""}>
+                {w}
+              </Word>
+            ))}
+          </span>
+          <span className="line">
+            {line2.map((w, i) => (
+              <Word key={i} delay={2.6 + i * 0.08}>{w}</Word>
+            ))}
+            <Word delay={2.76} className="rose">{line3[0]}</Word>
+          </span>
+        </h1>
+
+        <motion.p
+          className="hero-sub"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 3.0, duration: 0.9 }}
+        >
+          Atiya means <em>“a gift”</em> in Arabic — and this little corner of Branes 2 feels
+          like one: specialty coffee, a DIY flower bar, shelves of books and seats that gently
+          sway. Come for a latte, leave with a bouquet.
+        </motion.p>
+
+        <motion.div
+          className="hero-actions"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 3.15, duration: 0.9 }}
+        >
+          <button className="btn btn-primary" onClick={() => scrollToSection("#menu")}>
+            See the menu
+          </button>
+          <button className="btn btn-ghost" onClick={() => scrollToSection("#visit")}>
+            Find us in Branes 2
+          </button>
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        className="hero-collage"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 3.3, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <figure className="hc1"><img src="/img/interior.jpg" alt="Inside Atiya — swing chair and dried flowers" /></figure>
+        <figure className="hc2"><img src="/img/books.jpg" alt="Books and coffee at Atiya" /></figure>
+        <figure className="hc3"><img src="/img/latte.jpg" alt="Iced latte with flower garnish" /></figure>
+      </motion.div>
+
+      <motion.p
+        className="hero-meta"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 3.6, duration: 1 }}
+      >
+        Coffee · Flowers · Books — Open daily 09:00 – 23:00
+      </motion.p>
+
+      <motion.div
+        className="hero-scroll"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 3.8, duration: 1 }}
+        onClick={() => scrollToSection("#story")}
+        style={{ cursor: "pointer" }}
+      >
+        <div className="mouse" />
+        scroll
+      </motion.div>
+    </section>
+  );
+}
