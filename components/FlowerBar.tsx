@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { BASE } from "../lib/base";
 import { scrollToSection } from "./SmoothScroll";
 
 const STEPS = [
@@ -51,7 +52,7 @@ export default function FlowerBar() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
           >
-            <img src="/img/flowerbar.jpg" alt="The DIY flower bar at Atiya Coffee" />
+            <img src={`${BASE}/img/flowerbar.jpg`} alt="The DIY flower bar at Atiya Coffee" />
           </motion.figure>
 
           <div>

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { BASE } from "../lib/base";
 import { scrollToSection } from "./SmoothScroll";
 
 const PetalsCanvas = dynamic(() => import("./PetalsCanvas"), { ssr: false });
@@ -96,9 +97,9 @@ export default function Hero() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 3.3, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
       >
-        <figure className="hc1"><img src="/img/interior.jpg" alt="Inside Atiya — swing chair and dried flowers" /></figure>
-        <figure className="hc2"><img src="/img/books.jpg" alt="Books and coffee at Atiya" /></figure>
-        <figure className="hc3"><img src="/img/latte.jpg" alt="Iced latte with flower garnish" /></figure>
+        <figure className="hc1"><img src={`${BASE}/img/interior.jpg`} alt="Inside Atiya — swing chair and dried flowers" /></figure>
+        <figure className="hc2"><img src={`${BASE}/img/books.jpg`} alt="Books and coffee at Atiya" /></figure>
+        <figure className="hc3"><img src={`${BASE}/img/latte.jpg`} alt="Iced latte with flower garnish" /></figure>
       </motion.div>
 
       <motion.p

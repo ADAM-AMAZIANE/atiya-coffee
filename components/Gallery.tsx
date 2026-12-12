@@ -2,6 +2,7 @@
 
 import { useRef, useState, useLayoutEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { BASE } from "../lib/base";
 
 /**
  * Real photos from Atiya Coffee's public Instagram (@atiyacoffee) and
@@ -10,16 +11,16 @@ import { motion, useScroll, useTransform } from "framer-motion";
  * distance never drifts.
  */
 const SHOTS = [
-  { img: "/img/exterior.jpg", caption: "The flower window — Rue Hammadi Ameziane", w: 1600, h: 1282 },
-  { img: "/img/interior.jpg", caption: "Swing seats & the wall that says it all", w: 1200, h: 1600 },
-  { img: "/img/swings.jpg", caption: "The terrace, curtains in the breeze", w: 1200, h: 1600 },
-  { img: "/img/flowerbar.jpg", caption: "Bouquets, books & bistro tables", w: 1200, h: 1600 },
-  { img: "/img/brunch.jpg", caption: "Brunch by the window", w: 1600, h: 562 },
-  { img: "/img/barista.jpg", caption: "From the counter — iced latte & salmon toast", w: 1088, h: 1440 },
-  { img: "/img/latte.jpg", caption: "The famous crown-croissant latte", w: 1086, h: 1448 },
-  { img: "/img/latte2.jpg", caption: "Lotus · Nutella · Pistachio", w: 1086, h: 1448 },
-  { img: "/img/cake.jpg", caption: "Cake of the day, roses included", w: 1320, h: 1385 },
-  { img: "/img/hotlatte.jpg", caption: "Latte art & berries", w: 1242, h: 1303 },
+  { img: `${BASE}/img/exterior.jpg`, caption: "The flower window — Rue Hammadi Ameziane", w: 1600, h: 1282 },
+  { img: `${BASE}/img/interior.jpg`, caption: "Swing seats & the wall that says it all", w: 1200, h: 1600 },
+  { img: `${BASE}/img/swings.jpg`, caption: "The terrace, curtains in the breeze", w: 1200, h: 1600 },
+  { img: `${BASE}/img/flowerbar.jpg`, caption: "Bouquets, books & bistro tables", w: 1200, h: 1600 },
+  { img: `${BASE}/img/brunch.jpg`, caption: "Brunch by the window", w: 1600, h: 562 },
+  { img: `${BASE}/img/barista.jpg`, caption: "From the counter — iced latte & salmon toast", w: 1088, h: 1440 },
+  { img: `${BASE}/img/latte.jpg`, caption: "The famous crown-croissant latte", w: 1086, h: 1448 },
+  { img: `${BASE}/img/latte2.jpg`, caption: "Lotus · Nutella · Pistachio", w: 1086, h: 1448 },
+  { img: `${BASE}/img/cake.jpg`, caption: "Cake of the day, roses included", w: 1320, h: 1385 },
+  { img: `${BASE}/img/hotlatte.jpg`, caption: "Latte art & berries", w: 1242, h: 1303 },
 ];
 
 export default function Gallery() {

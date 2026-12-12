@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { BASE } from "../lib/base";
 
 type Item = { name: string; desc: string; tag?: string };
 type Tab = { id: string; label: string; photo: string; photoAlt: string; items: Item[] };
@@ -17,7 +18,7 @@ const TABS: Tab[] = [
   {
     id: "classics",
     label: "Coffee & Classics",
-    photo: "/img/hotlatte.jpg",
+    photo: `${BASE}/img/hotlatte.jpg`,
     photoAlt: "Latte art and berry cake on a marble table at Atiya Coffee",
     items: [
       { name: "Espresso", desc: "Short, dark and honest — the base of everything good at Atiya." },
@@ -30,7 +31,7 @@ const TABS: Tab[] = [
   {
     id: "signature",
     label: "Signature & Iced",
-    photo: "/img/latte.jpg",
+    photo: `${BASE}/img/latte.jpg`,
     photoAlt: "The signature iced latte crowned with a buttery croissant at Atiya Coffee",
     items: [
       { name: "Iced Latte", desc: "Layered cream over espresso, garnished with dried flowers — the one everyone photographs.", tag: "The famous one" },
@@ -44,7 +45,7 @@ const TABS: Tab[] = [
   {
     id: "matcha",
     label: "Matcha & Mocktails",
-    photo: "/img/barista.jpg",
+    photo: `${BASE}/img/barista.jpg`,
     photoAlt: "A barista carrying an iced latte and smoked salmon toast at Atiya Coffee",
     items: [
       { name: "Matcha Latte", desc: "Whisked to order, hot or iced — grassy, sweet and vivid green.", tag: "Whisked to order" },
@@ -56,7 +57,7 @@ const TABS: Tab[] = [
   {
     id: "brunch",
     label: "Brunch & Sweets",
-    photo: "/img/brunch.jpg",
+    photo: `${BASE}/img/brunch.jpg`,
     photoAlt: "Brunch spread by the flower window at Atiya Coffee — avocado toast, croissant pastries and iced drinks",
     items: [
       { name: "Atiya Brunch", desc: "The full ritual — eggs, pancakes, fresh juice and a coffee of your choice.", tag: "Weekend classic" },

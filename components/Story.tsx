@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { BASE } from "../lib/base";
 
 const CupScene = dynamic(() => import("./CupScene"), { ssr: false });
 
@@ -63,10 +64,10 @@ export default function Story() {
             <CupScene />
           </div>
           <motion.figure className="sv-main" style={{ y: yMain, rotate }}>
-            <img src="/img/swings.jpg" alt="The swing seats at Atiya Coffee" />
+            <img src={`${BASE}/img/swings.jpg`} alt="The swing seats at Atiya Coffee" />
           </motion.figure>
           <motion.figure className="sv-float" style={{ y: yFloat }}>
-            <img src="/img/books.jpg" alt="Books stacked with a coffee at Atiya" />
+            <img src={`${BASE}/img/books.jpg`} alt="Books stacked with a coffee at Atiya" />
           </motion.figure>
         </motion.div>
       </div>
