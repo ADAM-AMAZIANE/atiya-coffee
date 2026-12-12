@@ -37,6 +37,29 @@ npm run dev
 # → http://localhost:3000
 ```
 
+## Host on GitHub Pages
+
+The repo ships with a GitHub Actions workflow (`.github/workflows/deploy.yml`) that
+builds the static export and publishes it automatically on **every push to `main`**.
+The site lands at:
+
+**https://adam-amaziane.github.io/atiya-coffee/**
+
+How it works:
+
+- **One-time setup:** enable Pages by hand at **Settings → Pages → Source: GitHub
+  Actions**. GitHub does not allow the workflow's own token to create the Pages site
+  on a repository that never had it (`configure-pages` with `enablement: true` fails
+  with "Must have admin rights"), so this first toggle can only be done in the UI.
+  After that, every push to `main` deploys automatically.
+- `npm run fetch:images` pulls the real photography into `public/img/` before the build.
+- The build step sets `NEXT_PUBLIC_BASE_PATH=/atiya-coffee`, so every asset, photo and
+  OG-image URL is served correctly under the `/atiya-coffee/` subpath
+  (`lib/base.ts` + `next.config.mjs` handle the prefixing).
+- Redeploy anytime: **Actions → Deploy to GitHub Pages → Run workflow**.
+- Deploy progress shows under the repo's **Actions** tab; the URL is also listed in
+  **Settings → Pages** once the first run succeeds.
+
 ## Photography
 
 All photos in `public/img/` are **real photos of Atiya Coffee**, sourced from public
