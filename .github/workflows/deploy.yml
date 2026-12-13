@@ -20,22 +20,47 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Enable GitHub Pages (no-op if already enabled)
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
       - name: Install dependencies
         run: npm install
+
       - name: Fetch photography into public/img/
         run: npm run fetch:images
+
+      - name: Fetch self-hosted fonts into app/fonts/
+        run: node scripts/fetch-fonts.mjs
+
       - name: Build static site
-        run: npm run build
         env:
+          # Project sites are served at https://<user>.github.io/<repo>/ —
+          # prefix every asset & photo URL accordingly.
           NEXT_PUBLIC_BASE_PATH: /atiya-coffee
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee /tmp/build.log
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "### next build output (last 120 lines)"
+              echo '```'
+              tail -n 120 /tmp/build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+          exit "$code"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
