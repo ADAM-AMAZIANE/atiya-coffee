@@ -1,48 +1,64 @@
-# Atiya Coffee — Website
+# Atiya Coffee — Website (v3)
 
 > Coffee · Flowers · Books — Branes 2, Tangier, Morocco
 > *"Take a coffee, smell the flowers."*
 
-Official-style website concept for **Atiya Coffee** (@atiyacoffee), the cozy coffee shop
+Official-style website for **Atiya Coffee** (@atiyacoffee), the cozy coffee shop
 in Branes 2, Tangier with a DIY flower bar, shelves of books and swing seats.
+
+**v3 — the multi-page, premium editorial edition.** The site grew from a single
+scrolling page into a real website with five destination pages, an interactive
+menu with prices in MAD, a WhatsApp reservation flow, a flower-bar experience
+page and a digital loyalty card — all in the refined Atiya palette.
+
+## Pages
+
+| Route | What it is |
+| --- | --- |
+| `/` | Hero, story, **01 — Discover** pillar cards, **02 — The menu** favourites, flower-bar teaser, **The Atiya Circle** loyalty band, Instagram band, gallery, voices, **04 — Visit us** |
+| `/menu` | Full interactive menu — category filters (Everything / Popular / Seasonal / 4 categories), indicative prices in MAD, product photos, keyboard-navigable chips. Deep-linkable: `/menu#brunch` opens pre-filtered |
+| `/flowers` | The flower-bar experience — how it works, what's in season, bouquet inspiration, three packages with indicative MAD prices |
+| `/reserve` | Table reservation — name, date, time, guests, seating (swing table!), notes → composed into a pre-filled **WhatsApp** message |
+| `/loyalty` | The Atiya Circle — buy 9 coffees, the 10th is free. Interactive petal stamp card persisted in `localStorage` |
+| `/visit` | Directions, **live hours table** (dynamic "today" highlight + open/closed chip in Africa/Casablanca time), clickable `tel:` link, WhatsApp, Instagram + TikTok, map embed |
+| `404` | "This page went for coffee." |
+
+## Design system (v3)
+
+- Palette: warm cream `#F6F1E8` · coffee brown `#493528` · dark espresso
+  `#241B17` · muted green `#78816A` · soft beige `#E8DDCD` (+ rose/petal/gold
+  accents from the flower identity)
+- Editorial typography: oversized Playfair Display section titles, numbered
+  kickers (`01 — Discover`), italic petal-word highlights
+- Generous section breathing room, consistent 12–22px radii, uniform image
+  aspect ratios, hover lift + image zoom on every card
+- Motion that stays out of the way: parallax hero, scroll reveals, drifting
+  petals, animated steam cup — everything honours `prefers-reduced-motion`
 
 ## Stack
 
-- **Next.js 15** (App Router) + React 19 + TypeScript
-- **Hand-written Canvas2D petal engine** — falling petals & coffee beans in the hero,
-  pointer parallax, pauses off-screen, static frame under reduced motion
-  (replaced the original three.js scene — ~700 KB of async JS removed)
-- **Illustrated SVG latte cup** — CSS-animated steam, float and petal orbit in the
-  story section (replaced the 3D cup; zero JS, fully on-brand)
-- **Framer Motion** — preloader, reveals, parallax, pinned horizontal-scroll gallery
+- **Next.js 15** (App Router, static export) + React 19 + TypeScript
+- **Framer Motion** — preloader, reveals, parallax, pinned horizontal gallery
 - **Lenis** — buttery smooth scrolling
-- Hand-crafted CSS design system (no UI framework)
+- **Canvas2D petal engine** — falling petals & coffee beans, pointer parallax,
+  pauses off-screen (no three.js — ~700 KB saved)
+- **Illustrated SVG latte cup** — CSS-animated steam, float and petal orbit
+- Hand-crafted CSS design system (no UI framework), shared layout shell in
+  `app/layout.tsx` (nav, footer, floating WhatsApp button, mobile quick bar,
+  preloader — one source, every page)
 
-## Sections
+## Technical
 
-1. Cinematic preloader — plays **once per session**, skipped on repeat visits and
-   under `prefers-reduced-motion`
-2. Hero with full-bleed petal/bean canvas, mouse parallax, photo collage
-3. Story — the concept, swing seats, book corner, floating illustrated cup with steam
-4. Menu — 4 tabs (Coffee & Classics / Signature & Iced / Matcha & Mocktails / Brunch & Sweets),
-   real items from Atiya's menu, keyboard-navigable tablist, editorial photo + list layout,
-   **no invented prices**
-5. Flower bar — how the DIY bouquet experience works
-6. Pinned horizontal-scroll gallery (measured scroll distance, vertical grid on mobile)
-7. Voices — real quotes about Atiya from Instagram / Facebook / TikTok posts
-8. Visit — address, hours (09:00–23:00 daily), phone, live Google Maps embed
-9. Footer with giant wordmark
-10. Mobile-only sticky quick-action bar (Call · Maps · Instagram) that slides in after
-    the hero
-
-## SEO & accessibility (v2)
-
-- `CafeOrCoffeeShop` JSON-LD structured data — name, address, phone, daily 09:00–23:00
-  hours, Instagram — for Google Search / Maps rich results
-- Canonical URL, OpenGraph + Twitter card metadata, `robots.txt`, `sitemap.xml`,
-  SVG flower-mark favicon (`app/icon.svg`)
-- Visible `:focus-visible` outlines for keyboard users, ARIA tablist semantics with
-  arrow-key navigation on the menu, `aria-hidden` on all decorative layers
+- **SEO**: per-page titles/descriptions, canonicals, OpenGraph + Twitter cards,
+  `CafeOrCoffeeShop` JSON-LD (hours, address, phone, sameAs → Instagram + TikTok),
+  `robots.txt`, multi-route `sitemap.xml`
+- **Performance**: static export, self-hosted variable fonts (`fetch-fonts.mjs`,
+  no build-time Google Fonts), lazy-loaded below-fold images, session-skipped
+  preloader, GA4 loads **only** when `NEXT_PUBLIC_GA_ID` is set
+- **Accessibility**: skip-link, visible focus rings, ARIA tablist/chips with
+  arrow-key navigation, alt text everywhere, live open/closed status
+- **Deployment**: GitHub Actions builds & publishes on every push to `main`
+  → **https://adam-amaziane.github.io/atiya-coffee/**
 
 ## Run locally
 
@@ -54,68 +70,40 @@ npm run dev
 # → http://localhost:3000
 ```
 
-## Host on GitHub Pages
-
-The repo ships with a GitHub Actions workflow (`.github/workflows/deploy.yml`) that
-builds the static export and publishes it automatically on **every push to `main`**.
-The site lands at:
-
-**https://adam-amaziane.github.io/atiya-coffee/**
-
-How it works:
-
-- **One-time setup:** enable Pages by hand at **Settings → Pages → Source: GitHub
-  Actions**. GitHub does not allow the workflow's own token to create the Pages site
-  on a repository that never had it (`configure-pages` with `enablement: true` fails
-  with "Must have admin rights"), so this first toggle can only be done in the UI.
-  After that, every push to `main` deploys automatically.
-- `npm run fetch:images` pulls the real photography into `public/img/` before the build.
-- `node scripts/fetch-fonts.mjs` pulls the variable fonts into `app/fonts/`
-  (Fontsource packages via jsDelivr) so `next build` never calls Google Fonts —
-  Google rate-limits CI runner IPs, which fails the build step.
-- The build step sets `NEXT_PUBLIC_BASE_PATH=/atiya-coffee`, so every asset, photo and
-  OG-image URL is served correctly under the `/atiya-coffee/` subpath
-  (`lib/base.ts` + `next.config.mjs` handle the prefixing).
-- Redeploy anytime: **Actions → Deploy to GitHub Pages → Run workflow**.
-- Deploy progress shows under the repo's **Actions** tab; the URL is also listed in
-  **Settings → Pages** once the first run succeeds.
-
 ## Photography
 
-All photos in `public/img/` are **real photos of Atiya Coffee**, sourced from public
-Instagram posts:
+Photos in `public/img/` are **real photos of Atiya Coffee** from public
+Instagram posts (`@atiyacoffee`, `@my_tangier_`). The menu product shots and
+bouquet images (`m-*.jpg`, `f-*.jpg`) are **AI-generated illustrations in the
+café's warm editorial style** — they stand in until the café photographs its
+own products; drop real photos over the same filenames to replace them.
 
-- `@atiyacoffee` — the shop's own account (posts: "Flowers & Coffee", "A touch of taste,
-  a touch of love", "Crown cloud / LOTUS – NUTELLA – PISTACHIO", …)
-- `@my_tangier_` — visitor post "Brunch & flowers"
-
-The storefront window photo contains a small baked-in label from the original post;
-it was cropped out where possible. To swap any photo, replace the file in `public/img/`
-and keep the filename.
+To swap any photo: replace the file in `public/img/` and keep the filename.
 
 ## Honesty notes
 
-- **No prices are shown** on the website. Atiya doesn't publish prices online, so none
-  were invented — visitors are asked to check the counter, call, or see the Menu
-  highlight on Instagram.
-- Menu item names are taken from Atiya's public Instagram highlights and posts
-  (iced latte, matcha, ube, mojito, milkshake, Red Velvet Coffee, Coffee Butterscotch
-  Sea Salt, floats, brunch, breakfast…).
-- Facts sourced from Atiya's Instagram bio & public listings:
-  Rue Hammadi Ameziane, Branes 2, Tanger · +212 6 60 65 62 13 · 09:00–23:00 daily.
+- **Prices in MAD are indicative placeholders** chosen to be realistic for a
+  Tangier specialty café. Atiya doesn't publish prices online — the owner
+  should replace them in one place: `lib/menu.ts` (menu items) and
+  `PACKAGES` (bouquets). The site shows a small "prices are indicative" note.
+- The **TikTok link** (`https://www.tiktok.com/@atiyacoffee`) assumes the
+  handle matches Instagram — verify and update `lib/site.ts` if different.
+- Facts verified from Atiya's Instagram bio & public listings:
+  Rue Hammadi Ameziane, Branes 2, Tanger · +212 6 60 65 62 13 · 09:00–23:00
+  daily · 4.4★ Google Maps rating (linked to Maps, not just claimed).
 
 ## Repository notes
 
-The photography is not committed through the git contents API (text-only upload from
-the build sandbox), so `public/img/` ships with a tiny fetch script instead —
-`npm run fetch:images` downloads the exact photos served by the live site.
-You can also point the script at any mirror: `bash scripts/fetch-images.sh <base-url>`.
-The file list comes from `img-manifest.txt` at the repo root.
+The photography is not committed through the git contents API (text-only
+upload from the build sandbox), so `public/img/` ships with a tiny fetch
+script — `npm run fetch:images` downloads the exact photos served by the live
+mirror. The file list comes from `img-manifest.txt` at the repo root. Add new
+image filenames there and redeploy the mirror. Point the script at any mirror:
+`bash scripts/fetch-images.sh <base-url>`.
 
-Fonts follow the same pattern: `node scripts/fetch-fonts.mjs` (Fontsource packages
-via jsDelivr, byte-identical to the Google Fonts latin subsets) drops the four
-variable woff2 files into `app/fonts/`, and `app/layout.tsx` serves them through
-`next/font/local` — no build-time Google Fonts access at all.
+Fonts follow the same pattern: `node scripts/fetch-fonts.mjs` (Fontsource
+packages via jsDelivr) drops the four variable woff2 files into `app/fonts/`,
+and `app/layout.tsx` serves them through `next/font/local`.
 
-`package-lock.json` is likewise not part of the API push — `npm install` regenerates it
-from `package.json`.
+`package-lock.json` is likewise not part of the API push — `npm install`
+regenerates it from `package.json`.

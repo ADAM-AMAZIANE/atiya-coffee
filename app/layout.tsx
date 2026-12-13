@@ -11,6 +11,7 @@ import Footer from "../components/Footer";
 import WhatsAppFloat from "../components/WhatsAppFloat";
 import CallBar from "../components/CallBar";
 import "./globals.css";
+import "./globals-more.css";
 
 // Fonts are vendored in app/fonts/ (latin variable woff2) instead of being
 // fetched from Google Fonts at build time — CI runners get rate-limited by
