@@ -32,7 +32,8 @@ in Branes 2, Tangier with a DIY flower bar, shelves of books and swing seats.
 
 ```bash
 npm install
-npm run fetch:images   # downloads the photography into public/img/
+npm run fetch:images      # downloads the photography into public/img/
+node scripts/fetch-fonts.mjs   # downloads the self-hosted fonts into app/fonts/
 npm run dev
 # → http://localhost:3000
 ```
@@ -53,6 +54,9 @@ How it works:
   with "Must have admin rights"), so this first toggle can only be done in the UI.
   After that, every push to `main` deploys automatically.
 - `npm run fetch:images` pulls the real photography into `public/img/` before the build.
+- `node scripts/fetch-fonts.mjs` pulls the variable fonts into `app/fonts/`
+  (Fontsource packages via jsDelivr) so `next build` never calls Google Fonts —
+  Google rate-limits CI runner IPs, which fails the build step.
 - The build step sets `NEXT_PUBLIC_BASE_PATH=/atiya-coffee`, so every asset, photo and
   OG-image URL is served correctly under the `/atiya-coffee/` subpath
   (`lib/base.ts` + `next.config.mjs` handle the prefixing).
@@ -91,6 +95,11 @@ the build sandbox), so `public/img/` ships with a tiny fetch script instead —
 `npm run fetch:images` downloads the exact photos served by the live site.
 You can also point the script at any mirror: `bash scripts/fetch-images.sh <base-url>`.
 The file list comes from `img-manifest.txt` at the repo root.
+
+Fonts follow the same pattern: `node scripts/fetch-fonts.mjs` (Fontsource packages
+via jsDelivr, byte-identical to the Google Fonts latin subsets) drops the four
+variable woff2 files into `app/fonts/`, and `app/layout.tsx` serves them through
+`next/font/local` — no build-time Google Fonts access at all.
 
 `package-lock.json` is likewise not part of the API push — `npm install` regenerates it
 from `package.json`.
