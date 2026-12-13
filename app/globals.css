@@ -53,6 +53,12 @@ a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
 img { max-width: 100%; display: block; }
 
+:focus-visible {
+  outline: 2px solid var(--caramel-deep);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 /* thin elegant scrollbar */
 ::-webkit-scrollbar { width: 9px; }
 ::-webkit-scrollbar-track { background: var(--cream-2); }
@@ -274,6 +280,7 @@ img { max-width: 100%; display: block; }
   max-width: 560px;
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   color: rgba(42, 27, 18, 0.78);
+  text-wrap: balance;
 }
 .hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .btn {
@@ -390,6 +397,7 @@ img { max-width: 100%; display: block; }
   font-size: clamp(2.6rem, 6.5vw, 5.4rem);
   font-weight: 700;
   color: var(--ink);
+  text-wrap: balance;
 }
 .section-title em { font-style: italic; font-weight: 500; color: var(--caramel); }
 .section-title .petal-word { color: var(--rose); font-style: italic; font-weight: 500; }
@@ -810,6 +818,83 @@ img { max-width: 100%; display: block; }
 
 /* ---------- reveal helpers ---------- */
 .reveal-mask { overflow: hidden; display: block; }
+
+/* ---------- v2 · petals canvas (Canvas2D, replaces three.js) ---------- */
+.petals-canvas {
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* ---------- v2 · cup scene (illustrated SVG, replaces three.js) ---------- */
+.cup-svg {
+  width: 100%; height: 100%;
+  display: block;
+  overflow: visible;
+}
+.cup-orbit {
+  transform-box: view-box;
+  transform-origin: 110px 105px;
+  animation: spinSlow 18s linear infinite;
+}
+.cup-float { animation: cupFloat 5.6s ease-in-out infinite; }
+@keyframes cupFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.steam-wisp {
+  fill: none;
+  stroke: rgba(176, 125, 79, 0.42);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: view-box;
+  animation: steamRise 2.8s ease-in-out infinite;
+}
+.steam-wisp.w2 { animation-delay: 0.9s; }
+.steam-wisp.w3 { animation-delay: 1.8s; }
+@keyframes steamRise {
+  0% { opacity: 0; transform: translateY(10px); }
+  35% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+/* ---------- v2 · mobile quick-action bar ---------- */
+.callbar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: none;
+  background: rgba(42, 27, 18, 0.93);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(201, 162, 107, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px -14px rgba(42, 27, 18, 0.55);
+  transform: translateY(130%);
+  transition: transform 0.45s var(--ease-out);
+}
+.callbar.show { transform: translateY(0); }
+.callbar a {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 8px 11px;
+  color: var(--cream);
+  font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.callbar a svg {
+  width: 18px; height: 18px;
+  stroke: var(--gold); fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.callbar a + a { border-left: 1px solid rgba(247, 241, 230, 0.14); }
+.callbar a:active { background: rgba(247, 241, 230, 0.08); }
+@media (max-width: 768px) {
+  .callbar { display: flex; }
+  .footer { padding-bottom: 110px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
