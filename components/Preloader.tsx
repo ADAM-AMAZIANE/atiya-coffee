@@ -1,42 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const WORD = "ATIYA".split("");
 
 /**
- * `skip` = the visitor has already seen the intro this session (or asked the
- * OS for reduced motion) — skip straight to the page instead of replaying the
- * 2.3s preloader on every visit.
+ * The Atiya intro. Fully self-contained: first visit this session (and no
+ * OS reduced-motion preference) → the full preloader plays; repeat visits
+ * → it never appears. Runs a useLayoutEffect so the very first visit never
+ * flashes the page before the overlay mounts.
  */
-export default function Preloader({
-  onDone,
-  skip = false,
-}: {
-  onDone: () => void;
-  skip?: boolean;
-}) {
-  const [visible, setVisible] = useState(!skip);
+export default function Preloader() {
+  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    if (skip) {
-      setVisible(false);
-      return;
+  useLayoutEffect(() => {
+    let skip = false;
+    try {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const seen = sessionStorage.getItem("atiya-preloaded") === "1";
+      skip = reduce || seen;
+      if (!skip) sessionStorage.setItem("atiya-preloaded", "1");
+    } catch {
+      /* storage unavailable — let the intro play */
     }
+    if (skip) return;
+
+    setVisible(true);
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
     const t = setTimeout(() => {
       setVisible(false);
       document.body.style.overflow = "";
       window.__lenis?.start();
-      setTimeout(onDone, 900);
     }, 2300);
     return () => {
       clearTimeout(t);
       document.body.style.overflow = "";
     };
-  }, [onDone, skip]);
+  }, []);
 
   return (
     <AnimatePresence>

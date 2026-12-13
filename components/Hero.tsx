@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { BASE } from "../lib/base";
 import { scrollToSection } from "./SmoothScroll";
 
@@ -27,8 +28,16 @@ function Word({ children, delay, className = "" }: { children: string; delay: nu
   );
 }
 
-export default function Hero({ fast = false }: { fast?: boolean }) {
-  // with the preloader skipped, the reveal plays almost immediately
+export default function Hero() {
+  /**
+   * Timing follows the preloader: first visit this session → the full
+   * orchestrated reveal (the preloader covers it); repeat visits → the
+   * reveal plays almost immediately. Read pre-hydration via the inline
+   * script in the layout, so there is no flash of the wrong timing.
+   */
+  const [fast] = useState(
+    () => typeof window !== "undefined" && window.__ATIYA_SEEN === true
+  );
   const d = (n: number) => n * (fast ? 0.12 : 1);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -84,12 +93,12 @@ export default function Hero({ fast = false }: { fast?: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: d(3.15), duration: 0.9 }}
         >
-          <button className="btn btn-primary" onClick={() => scrollToSection("#menu")}>
-            See the menu
-          </button>
-          <button className="btn btn-ghost" onClick={() => scrollToSection("#visit")}>
+          <Link className="btn btn-primary" href="/menu">
+            Explore the menu
+          </Link>
+          <Link className="btn btn-ghost" href="/visit">
             Find us in Branes 2
-          </button>
+          </Link>
         </motion.div>
       </motion.div>
 
