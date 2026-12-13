@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import localFont from "next/font/local";
 import { BASE } from "../lib/base";
+import { SITE } from "../lib/site";
+import SmoothScroll from "../components/SmoothScroll";
+import Preloader from "../components/Preloader";
+import Cursor from "../components/Cursor";
+import Nav from "../components/Nav";
+import Footer from "../components/Footer";
+import WhatsAppFloat from "../components/WhatsAppFloat";
+import CallBar from "../components/CallBar";
 import "./globals.css";
 
 // Fonts are vendored in app/fonts/ (latin variable woff2) instead of being
@@ -41,7 +50,10 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Atiya Coffee — Coffee, Flowers & Books | Tangier",
+  title: {
+    default: "Atiya Coffee — Coffee, Flowers & Books | Tangier",
+    template: "%s | Atiya Coffee",
+  },
   description,
   alternates: { canonical: sitePath },
   keywords: [
@@ -71,25 +83,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2a1b12",
+  themeColor: "#241b17",
   width: "device-width",
   initialScale: 1,
 };
 
-// Rich result data for Google Maps / Search: hours, address, phone, Instagram.
+// Rich result data for Google Maps / Search: hours, address, phone, socials.
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CafeOrCoffeeShop",
-  name: "Atiya Coffee",
-  alternateName: "عطية",
+  name: SITE.name,
+  alternateName: SITE.nameAr,
   description,
   url: `${siteUrl}${sitePath}`,
   image: heroImage,
-  telephone: "+212660656213",
+  telephone: SITE.phoneTel,
+  priceRange: "MAD 15–75",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Rue Hammadi Ameziane, Branes 2",
-    addressLocality: "Tangier",
+    streetAddress: `${SITE.address.street}, ${SITE.address.area}`,
+    addressLocality: SITE.address.city,
     addressCountry: "MA",
   },
   servesCuisine: ["Coffee", "Brunch", "Pastries"],
@@ -109,8 +122,11 @@ const jsonLd = {
       closes: "23:00",
     },
   ],
-  sameAs: ["https://www.instagram.com/atiyacoffee/"],
+  sameAs: [SITE.socials.instagram, SITE.socials.tiktok],
 };
+
+// Privacy-conscious analytics: GA4 only loads when NEXT_PUBLIC_GA_ID is set.
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export default function RootLayout({
   children,
@@ -118,7 +134,42 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${jost.variable}`}>
       <body>
-        {children}
+        {/* Runs before hydration so hero/preloader timing knows whether the
+            intro already played this session (no flash, no reflow). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{window.__ATIYA_SEEN=sessionStorage.getItem('atiya-preloaded')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){window.__ATIYA_SEEN=false}",
+          }}
+        />
+        <SmoothScroll />
+        <Preloader />
+        <Cursor />
+        <div className="grain" aria-hidden />
+
+        <a className="skip-link" href="#main">Skip to content</a>
+        <Nav />
+        <main id="main">{children}</main>
+        <Footer />
+
+        <WhatsAppFloat />
+        <CallBar />
+
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${gaId}', { anonymize_ip: true });`}
+            </Script>
+          </>
+        )}
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
