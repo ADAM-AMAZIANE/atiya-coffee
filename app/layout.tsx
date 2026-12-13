@@ -1,20 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Jost } from "next/font/google";
+import localFont from "next/font/local";
 import { BASE } from "../lib/base";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
+// Fonts are vendored in app/fonts/ (latin variable woff2) instead of being
+// fetched from Google Fonts at build time — CI runners get rate-limited by
+// Google, which fails `next build`. Same families, same CSS variables.
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin-normal-var.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/playfair-display-latin-italic-var.woff2", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
 });
 
-const jost = Jost({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+const jost = localFont({
+  src: [
+    { path: "./fonts/jost-latin-normal-var.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/jost-latin-italic-var.woff2", weight: "100 900", style: "italic" },
+  ],
   variable: "--font-body",
   display: "swap",
 });
