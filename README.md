@@ -9,24 +9,40 @@ in Branes 2, Tangier with a DIY flower bar, shelves of books and swing seats.
 ## Stack
 
 - **Next.js 15** (App Router) + React 19 + TypeScript
-- **React Three Fiber + drei + three.js** — 3D falling petals & coffee beans in the hero,
-  a floating 3D latte cup with steam in the story section
+- **Hand-written Canvas2D petal engine** — falling petals & coffee beans in the hero,
+  pointer parallax, pauses off-screen, static frame under reduced motion
+  (replaced the original three.js scene — ~700 KB of async JS removed)
+- **Illustrated SVG latte cup** — CSS-animated steam, float and petal orbit in the
+  story section (replaced the 3D cup; zero JS, fully on-brand)
 - **Framer Motion** — preloader, reveals, parallax, pinned horizontal-scroll gallery
 - **Lenis** — buttery smooth scrolling
 - Hand-crafted CSS design system (no UI framework)
 
 ## Sections
 
-1. Cinematic preloader with blooming flower
-2. Hero with full-bleed 3D petal/bean scene, mouse parallax, photo collage
-3. Story — the concept, swing seats, book corner, floating 3D cup
+1. Cinematic preloader — plays **once per session**, skipped on repeat visits and
+   under `prefers-reduced-motion`
+2. Hero with full-bleed petal/bean canvas, mouse parallax, photo collage
+3. Story — the concept, swing seats, book corner, floating illustrated cup with steam
 4. Menu — 4 tabs (Coffee & Classics / Signature & Iced / Matcha & Mocktails / Brunch & Sweets),
-   real items from Atiya's menu, editorial photo + list layout, **no invented prices**
+   real items from Atiya's menu, keyboard-navigable tablist, editorial photo + list layout,
+   **no invented prices**
 5. Flower bar — how the DIY bouquet experience works
 6. Pinned horizontal-scroll gallery (measured scroll distance, vertical grid on mobile)
 7. Voices — real quotes about Atiya from Instagram / Facebook / TikTok posts
 8. Visit — address, hours (09:00–23:00 daily), phone, live Google Maps embed
 9. Footer with giant wordmark
+10. Mobile-only sticky quick-action bar (Call · Maps · Instagram) that slides in after
+    the hero
+
+## SEO & accessibility (v2)
+
+- `CafeOrCoffeeShop` JSON-LD structured data — name, address, phone, daily 09:00–23:00
+  hours, Instagram — for Google Search / Maps rich results
+- Canonical URL, OpenGraph + Twitter card metadata, `robots.txt`, `sitemap.xml`,
+  SVG flower-mark favicon (`app/icon.svg`)
+- Visible `:focus-visible` outlines for keyboard users, ARIA tablist semantics with
+  arrow-key navigation on the menu, `aria-hidden` on all decorative layers
 
 ## Run locally
 
