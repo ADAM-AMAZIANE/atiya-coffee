@@ -10,3 +10,13 @@ latte.jpg
 latte2.jpg
 cake.jpg
 hotlatte.jpg
+m-spanish.jpg
+m-matcha.jpg
+m-mojito.jpg
+m-ube.jpg
+m-redvelvet.jpg
+m-americano.jpg
+f-stems.jpg
+f-small.jpg
+f-signature.jpg
+f-premium.jpg
