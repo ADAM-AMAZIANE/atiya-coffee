@@ -95,6 +95,21 @@ export default function Menu() {
   const [active, setActive] = useState(TABS[0].id);
   const tab = TABS.find((t) => t.id === active)!;
 
+  // roving focus: ← → Home End move between tabs, like a real tablist
+  const onTablistKeyDown = (e: React.KeyboardEvent) => {
+    const idx = TABS.findIndex((t) => t.id === active);
+    let next: number | null = null;
+    if (e.key === "ArrowRight") next = (idx + 1) % TABS.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + TABS.length) % TABS.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = TABS.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    const id = TABS[next].id;
+    setActive(id);
+    requestAnimationFrame(() => document.getElementById(`menu-tab-${id}`)?.focus());
+  };
+
   return (
     <section className="menu-section" id="menu">
       <div className="section">
@@ -121,12 +136,15 @@ export default function Menu() {
           </motion.h2>
         </div>
 
-        <div className="menu-tabs" role="tablist">
+        <div className="menu-tabs" role="tablist" aria-label="Menu categories" onKeyDown={onTablistKeyDown}>
           {TABS.map((t) => (
             <button
               key={t.id}
+              id={`menu-tab-${t.id}`}
               role="tab"
               aria-selected={active === t.id}
+              aria-controls={`menu-panel-${t.id}`}
+              tabIndex={active === t.id ? 0 : -1}
               className={`menu-tab ${active === t.id ? "active" : ""}`}
               onClick={() => setActive(t.id)}
             >
@@ -138,6 +156,9 @@ export default function Menu() {
         <AnimatePresence mode="wait">
           <motion.div
             key={tab.id}
+            id={`menu-panel-${tab.id}`}
+            role="tabpanel"
+            aria-labelledby={`menu-tab-${tab.id}`}
             className="menu-split"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}

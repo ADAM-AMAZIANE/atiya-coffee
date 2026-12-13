@@ -12,7 +12,7 @@ const LINKS = [
   { label: "Visit", href: "#visit" },
 ];
 
-export default function Nav() {
+export default function Nav({ fast = false }: { fast?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -33,7 +33,7 @@ export default function Nav() {
         className={`nav ${scrolled ? "scrolled" : ""}`}
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 2.6, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ delay: fast ? 0.3 : 2.6, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       >
         <a
           className="nav-logo"

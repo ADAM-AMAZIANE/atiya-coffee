@@ -27,7 +27,9 @@ function Word({ children, delay, className = "" }: { children: string; delay: nu
   );
 }
 
-export default function Hero() {
+export default function Hero({ fast = false }: { fast?: boolean }) {
+  // with the preloader skipped, the reveal plays almost immediately
+  const d = (n: number) => n * (fast ? 0.12 : 1);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const yText = useTransform(scrollYProgress, [0, 1], [0, 140]);
@@ -44,7 +46,7 @@ export default function Hero() {
           className="hero-kicker"
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 2.5, duration: 0.9 }}
+          transition={{ delay: d(2.5), duration: 0.9 }}
         >
           Atiya — عطية · Branes 2, Tangier
         </motion.p>
@@ -52,16 +54,16 @@ export default function Hero() {
         <h1 className="hero-title">
           <span className="line">
             {line1.map((w, i) => (
-              <Word key={i} delay={2.35 + i * 0.08} className={w === "coffee," ? "accent" : ""}>
+              <Word key={i} delay={d(2.35 + i * 0.08)} className={w === "coffee," ? "accent" : ""}>
                 {w}
               </Word>
             ))}
           </span>
           <span className="line">
             {line2.map((w, i) => (
-              <Word key={i} delay={2.6 + i * 0.08}>{w}</Word>
+              <Word key={i} delay={d(2.6 + i * 0.08)}>{w}</Word>
             ))}
-            <Word delay={2.76} className="rose">{line3[0]}</Word>
+            <Word delay={d(2.76)} className="rose">{line3[0]}</Word>
           </span>
         </h1>
 
@@ -69,7 +71,7 @@ export default function Hero() {
           className="hero-sub"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 3.0, duration: 0.9 }}
+          transition={{ delay: d(3.0), duration: 0.9 }}
         >
           Atiya means <em>“a gift”</em> in Arabic — and this little corner of Branes 2 feels
           like one: specialty coffee, a DIY flower bar, shelves of books and seats that gently
@@ -80,7 +82,7 @@ export default function Hero() {
           className="hero-actions"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 3.15, duration: 0.9 }}
+          transition={{ delay: d(3.15), duration: 0.9 }}
         >
           <button className="btn btn-primary" onClick={() => scrollToSection("#menu")}>
             See the menu
@@ -95,7 +97,7 @@ export default function Hero() {
         className="hero-collage"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 3.3, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ delay: d(3.3), duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
       >
         <figure className="hc1"><img src={`${BASE}/img/interior.jpg`} alt="Inside Atiya — swing chair and dried flowers" /></figure>
         <figure className="hc2"><img src={`${BASE}/img/books.jpg`} alt="Books and coffee at Atiya" /></figure>
@@ -106,7 +108,7 @@ export default function Hero() {
         className="hero-meta"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 3.6, duration: 1 }}
+        transition={{ delay: d(3.6), duration: 1 }}
       >
         Coffee · Flowers · Books — Open daily 09:00 – 23:00
       </motion.p>
@@ -115,7 +117,7 @@ export default function Hero() {
         className="hero-scroll"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 3.8, duration: 1 }}
+        transition={{ delay: d(3.8), duration: 1 }}
         onClick={() => scrollToSection("#story")}
         style={{ cursor: "pointer" }}
       >
