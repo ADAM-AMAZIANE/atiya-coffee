@@ -1,9 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { scrollToSection } from "./SmoothScroll";
+import { useEffect, useState } from "react";
+import { SITE, waLink, WA_DEFAULT, MAPS_URL } from "../lib/site";
+import { casablancaNow } from "../lib/hours";
 
 export default function Footer() {
+  const [now, setNow] = useState<ReturnType<typeof casablancaNow> | null>(null);
+  useEffect(() => {
+    setNow(casablancaNow());
+    const t = setInterval(() => setNow(casablancaNow()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
     <footer className="footer">
       <motion.h2
@@ -18,56 +28,52 @@ export default function Footer() {
       </motion.h2>
 
       <div className="footer-grid">
-        <p className="footer-tag">Take a coffee, smell the flowers.</p>
+        <p className="footer-tag">{SITE.tagline}</p>
 
         <div className="footer-col">
           <b>Visit</b>
-          <p>Rue Hammadi Ameziane</p>
-          <p>Branes 2 — Tangier, Morocco</p>
-          <p>Open daily · 09:00 – 23:00</p>
+          <p>{SITE.address.street}</p>
+          <p>{SITE.address.area} — {SITE.address.city}, {SITE.address.country}</p>
+          <p>
+            Open daily · {SITE.hours.label}
+            {now && (
+              <span className={`footer-open ${now.open ? "is-open" : ""}`}>
+                {now.open ? " · open now" : " · closed now"}
+              </span>
+            )}
+          </p>
         </div>
 
         <div className="footer-col">
           <b>Contact</b>
-          <a href="tel:+212660656213">+212 6 60 65 62 13</a>
-          <a
-            href="https://www.instagram.com/atiyacoffee/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Instagram — @atiyacoffee
+          <a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a>
+          <a href={waLink(WA_DEFAULT)} target="_blank" rel="noopener noreferrer">
+            WhatsApp
           </a>
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=Atiya+Coffee+Rue+Hammadi+Ameziane+Tanger"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram — {SITE.socials.instagramHandle}
+          </a>
+          <a href={SITE.socials.tiktok} target="_blank" rel="noopener noreferrer">
+            TikTok — {SITE.socials.tiktokHandle}
+          </a>
+          <a href={MAPS_URL} target="_blank" rel="noopener noreferrer">
             Google Maps
           </a>
         </div>
 
         <div className="footer-col">
           <b>Wander</b>
-          {[
-            { label: "Story", href: "#story" },
-            { label: "Menu", href: "#menu" },
-            { label: "Flower Bar", href: "#flowerbar" },
-            { label: "Gallery", href: "#gallery" },
-          ].map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={(e) => { e.preventDefault(); scrollToSection(l.href); }}
-            >
-              {l.label}
-            </a>
-          ))}
+          <Link href="/menu">The menu</Link>
+          <Link href="/flowers">Flower bar</Link>
+          <Link href="/reserve">Reserve a table</Link>
+          <Link href="/loyalty">Loyalty card</Link>
+          <Link href="/visit">Find us</Link>
         </div>
       </div>
 
       <div className="footer-base">
-        <span>© {new Date().getFullYear()} Atiya Coffee — Branes 2, Tangier</span>
-        <span>Crafted with coffee, code & petals</span>
+        <span>© {new Date().getFullYear()} Atiya Coffee — {SITE.address.area}, {SITE.address.city}</span>
+        <span>Crafted with coffee, code &amp; petals</span>
       </div>
     </footer>
   );
