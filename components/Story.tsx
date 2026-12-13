@@ -54,7 +54,19 @@ export default function Story() {
           </p>
           <div className="story-facts">
             <div className="fact"><b>09→23</b><span>Open every day</span></div>
-            <div className="fact"><b>4.4★</b><span>Loved by locals</span></div>
+            <div className="fact">
+              <b>
+                <a
+                  className="rating-link"
+                  href="https://www.google.com/maps/search/?api=1&query=Atiya+Coffee+Rue+Hammadi+Ameziane+Tanger"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  4.4★
+                </a>
+              </b>
+              <span>Loved by locals — Google Maps</span>
+            </div>
             <div className="fact"><b>3-in-1</b><span>Coffee · flowers · books</span></div>
           </div>
         </motion.div>

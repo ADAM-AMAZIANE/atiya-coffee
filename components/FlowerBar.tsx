@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { BASE } from "../lib/base";
-import { scrollToSection } from "./SmoothScroll";
 
 const STEPS = [
   {
@@ -21,6 +21,8 @@ const STEPS = [
     text: "Your latte arrives mid-bouquet. Take your time: the flowers aren't going anywhere, and neither is the coffee.",
   },
 ];
+
+export { STEPS };
 
 export default function FlowerBar() {
   return (
@@ -94,16 +96,20 @@ export default function FlowerBar() {
               ))}
             </div>
 
-            <motion.button
-              className="btn"
+            <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5, duration: 0.7 }}
-              onClick={() => scrollToSection("#visit")}
+              style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}
             >
-              Come build a bouquet
-            </motion.button>
+              <Link className="btn btn-primary" href="/flowers">
+                Discover the flower bar
+              </Link>
+              <Link className="btn btn-ghost" href="/reserve">
+                Reserve a table
+              </Link>
+            </motion.div>
           </div>
         </div>
       </div>

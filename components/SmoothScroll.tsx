@@ -6,6 +6,8 @@ import Lenis from "lenis";
 declare global {
   interface Window {
     __lenis?: Lenis;
+    /** set by the inline script in the layout, before hydration */
+    __ATIYA_SEEN?: boolean;
   }
 }
 
