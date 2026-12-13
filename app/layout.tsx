@@ -33,11 +33,17 @@ const siteUrl =
     ? "https://adam-amaziane.github.io"
     : "https://atiya-coffee-t1tu.zai-ai.site");
 
+const sitePath = `${BASE}/`;
+const heroImage = `${siteUrl}${BASE}/img/hero.jpg`;
+
+const description =
+  "Atiya Coffee in Branes 2, Tangier: specialty coffee, a DIY flower bar, shelves of books and swing seats. Take a coffee, smell the flowers. Open every day 09:00–23:00.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Atiya Coffee — Coffee, Flowers & Books | Tangier",
-  description:
-    "Atiya Coffee in Branes 2, Tangier: specialty coffee, a DIY flower bar, shelves of books and swing seats. Take a coffee, smell the flowers. Open every day 09:00–23:00.",
+  description,
+  alternates: { canonical: sitePath },
   keywords: [
     "Atiya Coffee",
     "Tangier coffee shop",
@@ -52,7 +58,15 @@ export const metadata: Metadata = {
       "Take a coffee, smell the flowers. A little corner of pure happiness in Branes 2, Tangier.",
     images: [`${BASE}/img/hero.jpg`],
     type: "website",
+    url: sitePath,
+    siteName: "Atiya Coffee",
     locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Atiya Coffee — Coffee, Flowers & Books | Tangier",
+    description: "Take a coffee, smell the flowers. Branes 2, Tangier.",
+    images: [`${BASE}/img/hero.jpg`],
   },
 };
 
@@ -62,12 +76,54 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Rich result data for Google Maps / Search: hours, address, phone, Instagram.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  name: "Atiya Coffee",
+  alternateName: "عطية",
+  description,
+  url: `${siteUrl}${sitePath}`,
+  image: heroImage,
+  telephone: "+212660656213",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Rue Hammadi Ameziane, Branes 2",
+    addressLocality: "Tangier",
+    addressCountry: "MA",
+  },
+  servesCuisine: ["Coffee", "Brunch", "Pastries"],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "09:00",
+      closes: "23:00",
+    },
+  ],
+  sameAs: ["https://www.instagram.com/atiyacoffee/"],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${jost.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </body>
     </html>
   );
 }

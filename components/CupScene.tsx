@@ -1,140 +1,98 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
-import * as THREE from "three";
+/**
+ * Illustrated latte cup — replaces the old three.js canvas with a hand-drawn
+ * SVG that matches Atiya's illustrated brand style (cream ceramic, caramel
+ * latte, gold rim, orbiting petals, rising steam). All animation is CSS
+ * (`cup-float`, `cup-orbit`, `steam-wisp` in globals.css), so it costs almost
+ * nothing and respects prefers-reduced-motion via the global media query.
+ */
 
-function Cup() {
-  const steam = useRef<THREE.Group>(null);
-  const drops = useMemo(
-    () =>
-      Array.from({ length: 6 }, (_, i) => ({
-        x: (Math.random() - 0.5) * 0.24,
-        speed: 0.24 + Math.random() * 0.22,
-        phase: (i / 6) * Math.PI * 2,
-        size: 0.05 + Math.random() * 0.06,
-      })),
-    []
-  );
-
-  useFrame(({ clock }) => {
-    const g = steam.current;
-    if (!g) return;
-    const t = clock.elapsedTime;
-    g.children.forEach((child, i) => {
-      const d = drops[i];
-      const cycle = (t * d.speed + d.phase / (Math.PI * 2)) % 1;
-      child.position.set(
-        d.x + Math.sin(t * 1.4 + d.phase) * 0.08,
-        0.5 + cycle * 1.5,
-        0
-      );
-      const s = d.size * (1 - cycle * 0.7);
-      child.scale.setScalar(Math.max(s, 0.001));
-      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      mat.opacity = 0.35 * (1 - cycle);
-    });
-  });
-
-  return (
-    <group>
-      {/* saucer */}
-      <mesh position={[0, -0.52, 0]}>
-        <cylinderGeometry args={[0.95, 0.72, 0.07, 48]} />
-        <meshStandardMaterial color="#f7f1e6" roughness={0.35} />
-      </mesh>
-      {/* cup body */}
-      <mesh position={[0, 0, 0]}>
-        <cylinderGeometry args={[0.6, 0.42, 0.85, 48]} />
-        <meshStandardMaterial color="#fbf7ee" roughness={0.3} />
-      </mesh>
-      {/* latte surface */}
-      <mesh position={[0, 0.43, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.575, 48]} />
-        <meshStandardMaterial color="#c08a55" roughness={0.5} />
-      </mesh>
-      {/* latte-art heart */}
-      <mesh position={[0, 0.435, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.16, 32]} />
-        <meshStandardMaterial color="#f4e3cf" roughness={0.6} />
-      </mesh>
-      {/* rim */}
-      <mesh position={[0, 0.43, 0]}>
-        <torusGeometry args={[0.6, 0.028, 16, 64]} />
-        <meshStandardMaterial color="#e9ddc8" roughness={0.4} />
-      </mesh>
-      {/* handle */}
-      <mesh position={[0.66, 0.05, 0]} rotation={[0, 0, -0.25]}>
-        <torusGeometry args={[0.22, 0.05, 16, 40, Math.PI * 1.35]} />
-        <meshStandardMaterial color="#fbf7ee" roughness={0.3} />
-      </mesh>
-      {/* steam */}
-      <group ref={steam}>
-        {drops.map((d, i) => (
-          <mesh key={i} position={[0, 0.6, 0]}>
-            <sphereGeometry args={[1, 10, 10]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.3} depthWrite={false} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-function PetalOrbit() {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.rotation.y = clock.elapsedTime * 0.35;
-      ref.current.rotation.z = Math.sin(clock.elapsedTime * 0.5) * 0.12;
-    }
-  });
-  const petals = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) => ({
-        angle: (i / 7) * Math.PI * 2,
-        r: 1.35,
-        y: Math.sin((i / 7) * Math.PI * 2) * 0.5,
-      })),
-    []
-  );
-  return (
-    <group ref={ref}>
-      {petals.map((p, i) => (
-        <mesh
-          key={i}
-          position={[Math.cos(p.angle) * p.r, p.y, Math.sin(p.angle) * p.r]}
-          rotation={[Math.random(), p.angle, 0.4]}
-          scale={0.4}
-        >
-          <circleGeometry args={[0.3, 3]} />
-          <meshStandardMaterial
-            color={i % 2 ? "#f2c4c5" : "#e7b0b6"}
-            side={THREE.DoubleSide}
-            roughness={0.6}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
+const ORBIT_PETALS = Array.from({ length: 7 }, (_, i) => {
+  const angle = (i / 7) * Math.PI * 2;
+  const r = 84;
+  return {
+    x: 110 + Math.cos(angle) * r,
+    y: 105 + Math.sin(angle) * r,
+    rot: i * 43,
+    fill: i % 2 ? "#e7b0b6" : "#f2c4c5",
+  };
+});
 
 export default function CupScene() {
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 1.1, 4.4], fov: 42 }}
-      gl={{ antialias: true, alpha: true }}
-      style={{ background: "transparent" }}
+    <svg
+      viewBox="0 0 220 220"
+      className="cup-svg"
+      role="img"
+      aria-label="A latte cup with rising steam, surrounded by drifting rose petals"
     >
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[3, 5, 4]} intensity={1.4} color="#ffe3bd" />
-      <directionalLight position={[-4, 2, -3]} intensity={0.5} color="#f2c4c5" />
-      <Float speed={1.6} rotationIntensity={0.35} floatIntensity={0.9}>
-        <Cup />
-      </Float>
-      <PetalOrbit />
-    </Canvas>
+      {/* orbiting petal ring — spins behind the cup */}
+      <g className="cup-orbit">
+        {ORBIT_PETALS.map((p, i) => (
+          <path
+            key={i}
+            d="M0 0 C6 4, 8 14, 0 24 C-8 14, -6 4, 0 0 Z"
+            fill={p.fill}
+            opacity={0.8}
+            transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot}) scale(1.15)`}
+          />
+        ))}
+      </g>
+
+      {/* the cup itself — gentle float */}
+      <g className="cup-float">
+        {/* saucer */}
+        <ellipse cx="110" cy="178" rx="66" ry="13" fill="#f7f1e6" stroke="rgba(42,27,18,0.10)" strokeWidth="1" />
+        <ellipse cx="110" cy="176.5" rx="44" ry="8" fill="#efe6d6" />
+
+        {/* handle (two strokes: soft outline + cream body) */}
+        <path
+          d="M145 118 C167 114, 168 142, 144 139"
+          fill="none"
+          stroke="rgba(42,27,18,0.10)"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <path
+          d="M145 118 C167 114, 168 142, 144 139"
+          fill="none"
+          stroke="#fbf7ee"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+
+        {/* cup body */}
+        <path
+          d="M74 106 C74 150, 88 168, 110 168 C132 168, 146 150, 146 106 Z"
+          fill="#fbf7ee"
+          stroke="rgba(42,27,18,0.08)"
+          strokeWidth="1"
+        />
+        {/* subtle inner shading on the body */}
+        <path
+          d="M132 112 C131 144, 122 160, 110 163 C124 162, 138 148, 139 112 Z"
+          fill="rgba(176,125,79,0.16)"
+        />
+
+        {/* latte surface + rim */}
+        <ellipse cx="110" cy="106" rx="36" ry="11" fill="#c08a55" />
+        <path
+          d="M110 101 c-2.5 -4 -8 -3 -8 0.8 c0 3 5 5.6 8 8 c3 -2.4 8 -5 8 -8 c0 -3.8 -5.5 -4.8 -8 -0.8 Z"
+          fill="#f4e3cf"
+          opacity="0.92"
+        />
+        <ellipse cx="110" cy="106" rx="36" ry="11" fill="none" stroke="#e9ddc8" strokeWidth="2" />
+        {/* gold accent line under the rim */}
+        <path d="M78 118 C90 126, 130 126, 142 118" fill="none" stroke="rgba(201,162,107,0.5)" strokeWidth="1.2" />
+
+        {/* steam — three wisps */}
+        <g className="cup-steam">
+          <path className="steam-wisp w1" d="M97 90 C93 82, 101 76, 97 68 C94 62, 99 57, 97 50" />
+          <path className="steam-wisp w2" d="M111 88 C107 80, 115 74, 111 66 C108 60, 113 55, 111 48" />
+          <path className="steam-wisp w3" d="M125 90 C121 82, 129 76, 125 68 C122 62, 127 57, 125 50" />
+        </g>
+      </g>
+    </svg>
   );
 }

@@ -1,157 +1,194 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
 
-/** A petal silhouette built from bezier curves, as flat geometry. */
-function makePetalGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.16, 0.1, 0.2, 0.4, 0, 0.58);
-  shape.bezierCurveTo(-0.2, 0.4, -0.16, 0.1, 0, 0);
-  return new THREE.ShapeGeometry(shape, 10);
-}
+/**
+ * Lightweight Canvas2D reimplementation of the original three.js petal scene:
+ * the same flat petal silhouettes drifting down with a gentle sway, a few
+ * slower coffee beans, and a subtle pointer parallax — without shipping
+ * three.js / @react-three/fiber / drei to the browser (~700 KB of async JS
+ * saved on the live site).
+ *
+ * Perf notes: pauses when the hero is off-screen or the tab is hidden, and
+ * renders a single static frame under prefers-reduced-motion.
+ */
 
 const PETAL_COLORS = ["#f2c4c5", "#e7b0b6", "#f6d9d5", "#e6c8a8", "#dcc0e2"];
 const BEAN_COLOR = "#4a2f1c";
 
-type Drift = {
-  x: number; y: number; z: number;
-  speed: number; sway: number; phase: number;
-  rotX: number; rotY: number; scale: number;
+type Drifter = {
+  x: number;        // 0..1 across the width
+  y: number;        // 0..1 down the height (wraps)
+  speed: number;    // screen-heights per second
+  swayAmp: number;  // fraction of width
+  swayFreq: number; // radians per second
+  phase: number;
+  rot: number;
+  rotSpeed: number; // radians per second
+  scale: number;    // petal: px factor · bean: rx in px
+  color: string;
+  depth: number;    // 0..1 — drives the parallax offset
 };
 
-function Petals({ count = 64 }: { count?: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const geo = useMemo(() => makePetalGeometry(), []);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-
-  const petals = useMemo<Drift[]>(
-    () =>
-      Array.from({ length: count }, () => ({
-        x: (Math.random() - 0.5) * 16,
-        y: (Math.random() - 0.5) * 10,
-        z: -2 + Math.random() * 5,
-        speed: 0.25 + Math.random() * 0.5,
-        sway: 0.4 + Math.random() * 1.2,
-        phase: Math.random() * Math.PI * 2,
-        rotX: Math.random() * Math.PI,
-        rotY: Math.random() * Math.PI,
-        scale: 0.5 + Math.random() * 1.1,
-      })),
-    [count]
-  );
-
-  useMemo(() => {
-    // assign per-instance colors once mounted
-    const color = new THREE.Color();
-    requestAnimationFrame(() => {
-      const mesh = ref.current;
-      if (!mesh) return;
-      petals.forEach((_, i) => {
-        color.set(PETAL_COLORS[i % PETAL_COLORS.length]);
-        mesh.setColorAt(i, color);
-      });
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    });
-  }, [petals]);
-
-  useFrame(({ clock }) => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const t = clock.elapsedTime;
-    petals.forEach((p, i) => {
-      const fall = ((p.y - t * p.speed * 0.6 + 5) % 10) - 5;
-      dummy.position.set(
-        p.x + Math.sin(t * 0.6 + p.phase) * p.sway,
-        fall,
-        p.z + Math.cos(t * 0.4 + p.phase) * 0.4
-      );
-      dummy.rotation.set(p.rotX + t * 0.35 + p.phase, p.rotY + t * 0.25, p.rotX * 0.4);
-      dummy.scale.setScalar(p.scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={ref} args={[geo, undefined, count]}>
-      <meshBasicMaterial
-        side={THREE.DoubleSide}
-        transparent
-        opacity={0.85}
-        toneMapped={false}
-      />
-    </instancedMesh>
-  );
+function makePetals(count: number): Drifter[] {
+  return Array.from({ length: count }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    speed: 0.04 + Math.random() * 0.06,
+    swayAmp: 0.02 + Math.random() * 0.05,
+    swayFreq: 0.35 + Math.random() * 0.5,
+    phase: Math.random() * Math.PI * 2,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 1.4,
+    scale: 14 + Math.random() * 26,
+    color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+    depth: 0.3 + Math.random() * 0.7,
+  }));
 }
 
-function Beans({ count = 10 }: { count?: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const beans = useMemo<Drift[]>(
-    () =>
-      Array.from({ length: count }, () => ({
-        x: (Math.random() - 0.5) * 14,
-        y: (Math.random() - 0.5) * 9,
-        z: -1 + Math.random() * 3.5,
-        speed: 0.12 + Math.random() * 0.2,
-        sway: 0.3 + Math.random() * 0.8,
-        phase: Math.random() * Math.PI * 2,
-        rotX: Math.random() * Math.PI,
-        rotY: Math.random() * Math.PI,
-        scale: 0.16 + Math.random() * 0.14,
-      })),
-    [count]
-  );
-
-  useFrame(({ clock }) => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const t = clock.elapsedTime;
-    beans.forEach((b, i) => {
-      const fall = ((b.y - t * b.speed * 0.6 + 4.5) % 9) - 4.5;
-      dummy.position.set(b.x + Math.sin(t * 0.5 + b.phase) * b.sway, fall, b.z);
-      dummy.rotation.set(b.rotX + t * 0.2, b.rotY + t * 0.15, 0);
-      dummy.scale.set(b.scale, b.scale * 0.62, b.scale * 0.75);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 14, 12]} />
-      <meshStandardMaterial color={BEAN_COLOR} roughness={0.55} metalness={0.08} />
-    </instancedMesh>
-  );
+function makeBeans(count: number): Drifter[] {
+  return Array.from({ length: count }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    speed: 0.02 + Math.random() * 0.025,
+    swayAmp: 0.01 + Math.random() * 0.03,
+    swayFreq: 0.3 + Math.random() * 0.4,
+    phase: Math.random() * Math.PI * 2,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.6,
+    scale: 4 + Math.random() * 5,
+    color: BEAN_COLOR,
+    depth: 0.3 + Math.random() * 0.7,
+  }));
 }
 
-function Rig() {
-  useFrame(({ camera, pointer }) => {
-    camera.position.x += (pointer.x * 0.7 - camera.position.x) * 0.04;
-    camera.position.y += (pointer.y * 0.45 - camera.position.y) * 0.04;
-    camera.lookAt(0, 0, 0);
-  });
-  return null;
+/** Petal silhouette — the same bezier shape the 3D version extruded. */
+function petalPath(ctx: CanvasRenderingContext2D, s: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(0.28 * s, 0.17 * s, 0.34 * s, 0.69 * s, 0, s);
+  ctx.bezierCurveTo(-0.34 * s, 0.69 * s, -0.28 * s, 0.17 * s, 0, 0);
+  ctx.closePath();
 }
 
 export default function PetalsCanvas() {
-  return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 0, 7], fov: 45 }}
-      gl={{ antialias: true, alpha: true }}
-      style={{ background: "transparent" }}
-    >
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[4, 6, 6]} intensity={1.2} color="#ffe8c9" />
-      <Petals />
-      <Beans />
-      <Rig />
-    </Canvas>
-  );
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const petals = makePetals(64);
+    const beans = makeBeans(10);
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let raf = 0;
+    let onScreen = true;
+    let tabVisible = !document.hidden;
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      w = Math.max(1, rect.width);
+      h = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    };
+
+    const draw = (t: number, parX: number, parY: number) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const paint = (p: Drifter, isBean: boolean) => {
+        const y = ((p.y + t * p.speed) % 1 + 1) % 1;
+        const x =
+          (p.x + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp) % 1;
+        const px = x * w + parX * p.depth * 26;
+        const py = y * h + parY * p.depth * 14;
+        const rot = p.rot + t * p.rotSpeed;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.globalAlpha = isBean ? 0.9 : 0.85;
+        if (isBean) {
+          ctx.scale(1, 0.62);
+          ctx.beginPath();
+          ctx.arc(0, 0, p.scale, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          // centre crease, like a real bean
+          ctx.globalAlpha = 0.5;
+          ctx.strokeStyle = "#2a1b12";
+          ctx.lineWidth = Math.max(1, p.scale * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(-p.scale * 0.7, 0);
+          ctx.quadraticCurveTo(0, p.scale * 0.28, p.scale * 0.7, 0);
+          ctx.stroke();
+        } else {
+          petalPath(ctx, p.scale);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      // petals behind beans, like the original scene
+      petals.forEach((p) => paint(p, false));
+      beans.forEach((p) => paint(p, true));
+    };
+
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!onScreen || !tabVisible) return;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      draw(now / 1000, pointer.x, pointer.y);
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      pointer.tx = e.clientX / window.innerWidth - 0.5;
+      pointer.ty = e.clientY / window.innerHeight - 0.5;
+    };
+    const onVis = () => { tabVisible = !document.hidden; };
+
+    resize();
+    if (reduced) {
+      // one calm, static frame — no animation at all
+      draw(0, 0, 0);
+      return;
+    }
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      draw(performance.now() / 1000, pointer.x, pointer.y);
+    });
+    ro.observe(canvas);
+
+    const io = new IntersectionObserver(
+      ([entry]) => { onScreen = entry.isIntersecting; },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.addEventListener("visibilitychange", onVis);
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="petals-canvas" aria-hidden />;
 }

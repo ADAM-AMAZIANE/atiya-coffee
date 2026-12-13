@@ -5,10 +5,25 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const WORD = "ATIYA".split("");
 
-export default function Preloader({ onDone }: { onDone: () => void }) {
-  const [visible, setVisible] = useState(true);
+/**
+ * `skip` = the visitor has already seen the intro this session (or asked the
+ * OS for reduced motion) — skip straight to the page instead of replaying the
+ * 2.3s preloader on every visit.
+ */
+export default function Preloader({
+  onDone,
+  skip = false,
+}: {
+  onDone: () => void;
+  skip?: boolean;
+}) {
+  const [visible, setVisible] = useState(!skip);
 
   useEffect(() => {
+    if (skip) {
+      setVisible(false);
+      return;
+    }
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
     const t = setTimeout(() => {
@@ -21,7 +36,7 @@ export default function Preloader({ onDone }: { onDone: () => void }) {
       clearTimeout(t);
       document.body.style.overflow = "";
     };
-  }, [onDone]);
+  }, [onDone, skip]);
 
   return (
     <AnimatePresence>

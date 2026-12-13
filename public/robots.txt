@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adam-amaziane.github.io/atiya-coffee/sitemap.xml
