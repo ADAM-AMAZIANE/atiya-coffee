@@ -38,6 +38,9 @@ export default function MenuPage() {
         >
           Order on WhatsApp
         </a>
+        <Link className="btn btn-ghost" href="/menu/print">
+          Download the menu (PDF)
+        </Link>
       </PageHero>
 
       <section className="section">

@@ -57,6 +57,17 @@ export const metadata: Metadata = {
   },
   description,
   alternates: { canonical: sitePath },
+  // PWA — installable on mobile (relative paths resolve under basePath)
+  manifest: `${BASE}/manifest.webmanifest`,
+  icons: {
+    icon: [{ url: `${BASE}/icon.svg`, type: "image/svg+xml" }],
+    apple: [{ url: `${BASE}/img/icon-192.png`, sizes: "192x192" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Atiya",
+    statusBarStyle: "black-translucent",
+  },
   keywords: [
     "Atiya Coffee",
     "Tangier coffee shop",

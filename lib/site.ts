@@ -16,8 +16,17 @@ export const SITE = {
   },
   phoneDisplay: "+212 6 60 65 62 13",
   phoneTel: "+212660656213",
+  // Opening hours: matches the café's OWN Instagram bio ("Take a coffee,
+  // smell the flowers — 09:00 - 23:00", @atiyacoffee, checked Dec 2026).
+  // Note: ousortir.ma lists 10:00–00:00 — directories disagree, the café's
+  // own bio is the source of truth here. TODO(owner): confirm with the
+  // counter and update this one line if the real hours differ.
   hours: { open: 9, close: 23, label: "09:00 – 23:00" },
-  rating: { value: 4.4, source: "Google Maps" },
+  // Google rating observed December 2026 via the reviews embedded on
+  // ousortir.ma (4.3 ★ from 83 reviews; an earlier snapshot showed 4.4 —
+  // ratings drift as new reviews land). Update when the owner re-checks
+  // the Google listing.
+  rating: { value: 4.3, source: "Google Maps" },
   socials: {
     instagram: "https://www.instagram.com/atiyacoffee/",
     instagramHandle: "@atiyacoffee",

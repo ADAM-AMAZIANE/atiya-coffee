@@ -4,14 +4,14 @@ import FlowersContent from "../../components/FlowersContent";
 import { BASE } from "../../lib/base";
 
 export const metadata: Metadata = {
-  title: "The Flower Bar — Build Your Own Bouquet",
+  title: "The Flower Bar",
   description:
-    "Atiya Coffee's DIY flower bar in Tangier: pick your stems, wrap your bouquet with the counter's help and sip a latte while you build. Bouquet packages from 80 MAD.",
+    "Atiya Coffee's flower bar in Tangier: pick fresh stems from the buckets, have your bouquet wrapped by hand and enjoy your coffee while it's made. Ask about bouquets on WhatsApp.",
   alternates: { canonical: `${BASE}/flowers` },
   openGraph: {
     title: "The Flower Bar | Atiya Coffee",
     description:
-      "Pick your flowers, create your bouquet and enjoy a coffee while you do it — the Atiya flower bar experience.",
+      "Pick your flowers, have your bouquet wrapped and enjoy a coffee while you're here — the Atiya flower bar.",
     url: `${BASE}/flowers`,
   },
 };
@@ -21,11 +21,11 @@ export default function FlowersPage() {
     <>
       <PageHero
         kicker="03 — Experience"
-        title="Create something"
-        em="beautiful."
-        sub="One of Atiya's biggest differentiators: a real DIY flower bar. Pick your flowers, create your bouquet and enjoy a coffee while you do it."
+        title="Fresh stems,"
+        em="wrapped by hand."
+        sub="By the coffee counter sits our little flower bar — buckets of fresh stems, kraft paper and ribbon. Pick your flowers, sip your latte, leave with a bouquet."
         imgSrc={`${BASE}/img/flowerbar.jpg`}
-        imgAlt="The DIY flower bar at Atiya Coffee with buckets of fresh stems"
+        imgAlt="The flower bar at Atiya Coffee with buckets of fresh stems"
       />
       <FlowersContent />
     </>

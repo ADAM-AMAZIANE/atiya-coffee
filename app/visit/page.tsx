@@ -74,6 +74,13 @@ export default function VisitPage() {
               <span className="vr-label">Hours</span>
               <div>
                 <HoursTable />
+                <p className="hours-note">
+                  Hours follow the café&apos;s own announcements and can vary on
+                  public holidays and during Ramadan — a quick{" "}
+                  <a href={`tel:${SITE.phoneTel}`}>call</a> or{" "}
+                  <a href={waLink(WA_DEFAULT)} target="_blank" rel="noopener noreferrer">WhatsApp</a>{" "}
+                  confirms today&apos;s times.
+                </p>
               </div>
             </div>
 
