@@ -81,8 +81,10 @@ export default function PetalsCanvas() {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const petals = makePetals(64);
-    const beans = makeBeans(10);
+    // phones get a lighter scene — same atmosphere, less GPU work
+    const small = window.innerWidth < 768;
+    const petals = makePetals(small ? 26 : 64);
+    const beans = makeBeans(small ? 6 : 10);
 
     let w = 0;
     let h = 0;

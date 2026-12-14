@@ -40,7 +40,7 @@ export default function PageHero({
       </div>
       {imgSrc && (
         <figure className="page-hero-fig">
-          <img src={imgSrc} alt={imgAlt ?? ""} />
+          <img src={imgSrc} alt={imgAlt ?? ""} decoding="async" />
         </figure>
       )}
       <span className="ghost-word" aria-hidden>
