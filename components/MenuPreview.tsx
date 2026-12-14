@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FEATURED, BADGE_LABEL, imgPath } from "../lib/menu";
+import { FEATURED, BADGE_LABEL, imgPath, type MenuItem } from "../lib/menu";
 import { img } from "../lib/site";
+import ProductModal from "./ProductModal";
 
 /**
  * "02 — The menu" home preview: the house favourites with their indicative
  * prices, lifting on hover, linking to the full interactive menu.
  */
 export default function MenuPreview() {
+  const [detail, setDetail] = useState<MenuItem | null>(null);
   return (
     <section className="section menu-preview" id="menu">
       <span className="ghost-word" style={{ top: "0%", right: "-3%" }} aria-hidden>
@@ -23,7 +26,7 @@ export default function MenuPreview() {
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
-          02 — The menu
+          01 — Our favourites
         </motion.p>
         <motion.h2
           className="section-title"
@@ -56,12 +59,23 @@ export default function MenuPreview() {
             viewport={{ once: true, margin: "-60px" }}
             transition={{ delay: i * 0.09, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             data-hover
+            onClick={() => setDetail(item)}
+            role="button"
+            tabIndex={0}
+            aria-label={`${item.name} — open details`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setDetail(item);
+              }
+            }}
           >
             <figure className="menu-card-fig">
-              <img src={item.img ? img(item.img) : imgPath("latte.jpg")} alt={item.name + " at Atiya Coffee"} loading="lazy" />
+              <img src={item.img ? img(item.img) : imgPath("latte.jpg")} alt={item.name + " at Atiya Coffee"} loading="lazy" decoding="async" />
               {item.badges?.map((b) => (
                 <span key={b} className={`badge badge-${b}`}>{BADGE_LABEL[b]}</span>
               ))}
+              <span className="menu-card-view" aria-hidden>View details</span>
             </figure>
             <div className="menu-card-body">
               <div className="menu-card-row">
@@ -89,6 +103,8 @@ export default function MenuPreview() {
         </Link>
         <span className="cta-note">Prices are indicative — ask the counter for today&apos;s specials.</span>
       </motion.div>
+
+      <ProductModal item={detail} onClose={() => setDetail(null)} />
     </section>
   );
 }
