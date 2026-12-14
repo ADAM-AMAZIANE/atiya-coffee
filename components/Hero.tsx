@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { BASE } from "../lib/base";
 import { scrollToSection } from "./SmoothScroll";
 
@@ -13,9 +13,16 @@ const line1 = ["Take", "a", "coffee,"];
 const line2 = ["smell", "the"];
 const line3 = ["flowers."];
 
+/**
+ * The full sentence, spelled with real spaces — "Take a coffee, smell
+ * the flowers." — so copy/paste, translation tools and screen readers
+ * all read it correctly, while the animation still moves word by word.
+ */
+const HERO_ARIA = "Take a coffee, smell the flowers.";
+
 function Word({ children, delay, className = "" }: { children: string; delay: number; className?: string }) {
   return (
-    <span className="reveal-mask" style={{ display: "inline-block", marginRight: "0.24em" }}>
+    <span className="reveal-mask" style={{ display: "inline-block" }}>
       <motion.span
         className={`word ${className}`}
         initial={{ y: "110%", rotate: 6 }}
@@ -60,19 +67,24 @@ export default function Hero() {
           Atiya — عطية · Branes 2, Tangier
         </motion.p>
 
-        <h1 className="hero-title">
-          <span className="line">
+        <h1 className="hero-title" aria-label={HERO_ARIA}>
+          <span className="line" aria-hidden>
             {line1.map((w, i) => (
-              <Word key={i} delay={d(2.35 + i * 0.08)} className={w === "coffee," ? "accent" : ""}>
-                {w}
-              </Word>
+              <Fragment key={i}>
+                <Word delay={d(2.35 + i * 0.08)} className={w === "coffee," ? "accent" : ""}>
+                  {w}
+                </Word>
+                {" "}
+              </Fragment>
             ))}
           </span>
-          <span className="line">
+          <span className="line" aria-hidden>
             {line2.map((w, i) => (
-              <Word key={i} delay={d(2.6 + i * 0.08)}>{w}</Word>
+              <Fragment key={i}>
+                <Word delay={d(2.6 + i * 0.08)}>{w}</Word>{" "}
+              </Fragment>
             ))}
-            <Word delay={d(2.76)} className="rose">{line3[0]}</Word>
+            <Word delay={d(2.76)} className="rose">{line3[0]}</Word>{" "}
           </span>
         </h1>
 
@@ -127,7 +139,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: d(3.8), duration: 1 }}
-        onClick={() => scrollToSection("#story")}
+        onClick={() => scrollToSection("#discover")}
         style={{ cursor: "pointer" }}
       >
         <div className="mouse" />
