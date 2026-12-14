@@ -66,7 +66,6 @@ export default function Footer() {
           <Link href="/menu">The menu</Link>
           <Link href="/flowers">Flower bar</Link>
           <Link href="/reserve">Reserve a table</Link>
-          <Link href="/loyalty">Loyalty card</Link>
           <Link href="/visit">Find us</Link>
         </div>
       </div>
