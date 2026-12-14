@@ -6,7 +6,7 @@ import HoursTable from "./HoursTable";
 import { SITE, MAPS_URL, waLink, WA_DEFAULT } from "../lib/site";
 
 /**
- * "04 — Visit us" — the compact visit block on the home page. Hours table
+ * "06 — Visit us" — the compact visit block on the home page. Hours table
  * is live (dynamic today + open/closed), the phone is a real tel: link and
  * WhatsApp is one tap away.
  */
@@ -24,7 +24,7 @@ export default function VisitCard() {
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
-          04 — Visit us
+          06 — Visit us
         </motion.p>
         <motion.h2
           className="section-title"
