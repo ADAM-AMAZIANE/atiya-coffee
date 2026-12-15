@@ -50,7 +50,7 @@ export default function Gallery() {
     };
   }, []);
 
-  // ——— lightbox behaviour ——————————————————————————————————
+  // ——— lightbox behaviour ————————————————————————————————
   const close = useCallback(() => setLightbox(null), []);
   const step = useCallback(
     (dir: 1 | -1) =>

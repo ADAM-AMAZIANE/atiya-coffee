@@ -7,19 +7,18 @@ Official-style website for **Atiya Coffee** (@atiyacoffee), the cozy coffee shop
 in Branes 2, Tangier with a DIY flower bar, shelves of books and swing seats.
 
 **v3 — the multi-page, premium editorial edition.** The site grew from a single
-scrolling page into a real website with five destination pages, an interactive
-menu with prices in MAD, a WhatsApp reservation flow, a flower-bar experience
-page and a digital loyalty card — all in the refined Atiya palette.
+scrolling page into a real website with four destination pages, an interactive
+menu with prices in MAD, a WhatsApp reservation flow and a flower-bar
+experience page — all in the refined Atiya palette.
 
 ## Pages
 
 | Route | What it is |
 | --- | --- |
-| `/` | Hero, story, **01 — Discover** pillar cards, **02 — The menu** favourites, flower-bar teaser, **The Atiya Circle** loyalty band, Instagram band, gallery, voices, **04 — Visit us** |
+| `/` | Hero, story, **01 — Discover** pillar cards, **02 — The menu** favourites, flower-bar teaser, Instagram band, gallery, voices, **04 — Visit us** |
 | `/menu` | Full interactive menu — category filters (Everything / Popular / Seasonal / 4 categories), indicative prices in MAD, product photos, keyboard-navigable chips. Deep-linkable: `/menu#brunch` opens pre-filtered |
 | `/flowers` | The flower-bar experience — how it works, what's in season, bouquet inspiration, three packages with indicative MAD prices |
-| `/reserve` | Table reservation — name, date, time, guests, seating (swing table!), notes → composed into a pre-filled **WhatsApp** message |
-| `/loyalty` | The Atiya Circle — buy 9 coffees, the 10th is free. Interactive petal stamp card persisted in `localStorage` |
+| `/reserve` | Table reservation — name, date, time, guests, seating (swing table!), notes → composed into a pre-filled **WhatsApp** message, with a clear "request prepared — confirmed once the café replies" confirmation state |
 | `/visit` | Directions, **live hours table** (dynamic "today" highlight + open/closed chip in Africa/Casablanca time), clickable `tel:` link, WhatsApp, Instagram + TikTok, map embed |
 | `404` | "This page went for coffee." |
 
@@ -51,7 +50,7 @@ page and a digital loyalty card — all in the refined Atiya palette.
 
 - **SEO**: per-page titles/descriptions, canonicals, OpenGraph + Twitter cards,
   `CafeOrCoffeeShop` JSON-LD (hours, address, phone, sameAs → Instagram + TikTok),
-  `robots.txt`, multi-route `sitemap.xml`
+  `robots.txt`, multi-route `sitemap.xml` (points at the live z.ai mirror)
 - **Performance**: static export, self-hosted variable fonts (`fetch-fonts.mjs`,
   no build-time Google Fonts), lazy-loaded below-fold images, session-skipped
   preloader, GA4 loads **only** when `NEXT_PUBLIC_GA_ID` is set
