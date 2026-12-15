@@ -850,7 +850,7 @@ img { max-width: 100%; display: block; }
     radial-gradient(120% 160% at 85% 90%, rgba(120, 129, 106, 0.3), transparent 55%),
     var(--beige);
 }
-.menu-card.text-only .menu-card-figidden] { display: none; }
+.menu-card.text-only .menu-card-fig[hidden] { display: none; }
 
 .menu-card-body { padding: 1.3rem 1.4rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
 .menu-card-row {
@@ -1104,3 +1104,4 @@ img { max-width: 100%; display: block; }
   letter-spacing: 0.1em;
   color: var(--green-deep);
 }
+
