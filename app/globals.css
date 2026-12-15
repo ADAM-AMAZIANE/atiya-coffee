@@ -34,7 +34,10 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: initial; /* Lenis handles it */ }
+html {
+  scroll-behavior: initial; /* Lenis handles it */
+  overflow-x: clip; /* mobile Safari/Chrome: kill horizontal panning for good */
+}
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -45,7 +48,7 @@ body {
   font-family: var(--font-body), "Segoe UI", sans-serif;
   font-weight: 350;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -613,7 +616,11 @@ img { max-width: 100%; display: block; }
   background: var(--espresso);
   color: var(--cream);
   padding: 1.15rem 0;
-  transform: rotate(-0.6deg) scale(1.01);
+  /* the tilt comes from rotation only — a negative margin covers the
+     clipped corners WITHOUT widening the page (scale() caused 14px of
+     horizontal scroll on phones) */
+  transform: rotate(-0.6deg);
+  margin-inline: -14px;
 }
 .marquee.alt { background: var(--beige); color: var(--espresso); }
 .marquee-track {
@@ -720,6 +727,9 @@ img { max-width: 100%; display: block; }
 }
 
 /* ============ discover (pillar cards) ============ */
+
+/* merged Discover section: breathing room between story and pillars */
+.discover .discover-grid { margin-top: clamp(2.5rem, 5vw, 4rem); }
 
 .discover-grid {
   display: grid;
@@ -840,7 +850,7 @@ img { max-width: 100%; display: block; }
     radial-gradient(120% 160% at 85% 90%, rgba(120, 129, 106, 0.3), transparent 55%),
     var(--beige);
 }
-.menu-card.text-only .menu-card-fig[hidden] { display: none; }
+.menu-card.text-only .menu-card-figidden] { display: none; }
 
 .menu-card-body { padding: 1.3rem 1.4rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
 .menu-card-row {
