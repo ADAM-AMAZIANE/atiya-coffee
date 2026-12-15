@@ -1,0 +1,48 @@
+name: Fetch real photos from the live site
+
+on:
+  push:
+    branches: [main]
+    paths: ["img-manifest.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-images
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the real Atiya photos into public/img
+        run: |
+          mkdir -p public/img
+          ok=0
+          while read -r f; do
+            [ -z "$f" ] && continue
+            if curl -fsSL "https://atiya-coffee-t1tu.zai-ai.site/img/$f" -o "public/img/$f"; then
+              echo "fetched $f"
+              ok=$((ok+1))
+            else
+              echo "FAILED $f"
+            fi
+          done < img-manifest.txt
+          echo "fetched $ok images"
+          ls -la public/img
+
+      - name: Commit photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/img
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add real Atiya Coffee photos (fetched from the live site)"
+            git push
+          fi
